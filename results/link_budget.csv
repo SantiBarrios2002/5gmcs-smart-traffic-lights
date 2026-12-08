@@ -1,0 +1,12 @@
+link,flows,radio,eirp_dbm,rx_gain_dbi,alloc_mhz,noise_dbm,target_mbps,required_se,required_snr_db,shadow_margin_db,interference_margin_db,max_pathloss_db,snr_at_150m_db,max_range_m,note
+"V2V, same street (LOS)","CAM, CPM, DENM",PC5 5.9 GHz,24.5,3.0,10.8,-94.7,6.45,0.6,-0.0,3.8,3.0,113.9,31.5,>1000,
+"V2V, behind a bus (NLOSv)","CAM, CPM, DENM",PC5 5.9 GHz,24.5,3.0,10.8,-94.7,6.45,0.6,-0.0,3.8,3.0,113.9,22.5,>1000,
+"V2V, around a corner (NLOS)","CAM, CPM, DENM",PC5 5.9 GHz,24.5,3.0,10.8,-94.7,6.45,0.6,-0.0,5.1,3.0,112.6,4.0,109,
+"V2I, vehicle to RSU (LOS)","F1 CAM, F3 SREM",PC5 5.9 GHz,24.5,5.0,10.8,-96.7,6.45,0.6,-0.0,5.1,3.0,116.6,31.1,579,
+"V2I, vehicle on cross street to RSU (NLOS)",F1 CAM,PC5 5.9 GHz,24.5,5.0,10.8,-96.7,6.45,0.6,-0.0,10.0,3.0,111.7,9.0,116,
+"I2V, RSU to vehicle (LOS)","F2 SPATEM, MAPEM",PC5 5.9 GHz,33.0,3.0,10.8,-94.7,6.45,0.6,-0.0,5.1,3.0,122.6,37.1,817,33 dBm is EIRP
+"V2N uplink, vehicle to small cell (LOS)","F3 SREM, F6",Uu n78,21.5,6.0,7.2,-100.4,1.0,0.69,0.9,5.1,3.0,117.4,37.4,802,1 Mbit/s on 20 PRB
+"V2N uplink, vehicle to small cell (NLOS)","F3 SREM, F6",Uu n78,21.5,6.0,7.2,-100.4,1.0,0.69,0.9,10.0,3.0,112.5,15.6,167,1 Mbit/s on 20 PRB
+"Junction uplink, 4 raw video streams (LOS)",F4 if sent over radio,Uu n78,27.5,6.0,98.28,-89.1,40.0,2.04,9.8,5.1,3.0,103.2,32.1,683,"40 Mbit/s, full carrier"
+"Junction uplink, object lists (LOS)",F4 after edge analytics,Uu n78,27.5,6.0,7.2,-100.4,1.0,0.69,0.9,5.1,3.0,123.4,43.4,>1000,1 Mbit/s on 20 PRB
+"V2N downlink, small cell to vehicle (NLOS)","F2 over Uu, F3 SSEM",Uu n78,41.5,0.0,98.28,-85.1,10.0,0.15,-7.4,10.0,3.0,119.4,14.3,263,"10 Mbit/s, full carrier"

@@ -1,1 +1,50 @@
-# 5gmcs-smart-traffic-lights
+# 5GMCS Team 1: 5G smart traffic lights, calculations and animations
+
+Scripts behind the radio-engineering numbers of the report (*5G-Enabled Smart Traffic Lights
+Network*, Carrer Balmes), plus Manim animations for the final presentation.
+
+Every parameter, with its status (SPEC / DATA / ASSUM) and source, is in `src/params.py`.
+Change values there, rerun, and the tables and figures are regenerated.
+
+## Setup
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt      # Manim also needs ffmpeg and pango (apt install libpango1.0-dev ffmpeg)
+```
+
+## Calculations (`src/`)
+
+| Script | What it answers | Outputs |
+|---|---|---|
+| `link_budget.py` | Does each radio link close, and how far? PC5 at 5.9 GHz (V2V, V2I, I2V) and Uu on n78 (uplink, downlink, junction video). TR 38.901 UMi and TR 37.885 V2V path loss, 90% edge reliability. | `results/link_budget.md/.csv`, `figures/lb_*.png` |
+| `sidelink_load.py` | How many vehicles fit on one 20 MHz sidelink channel, and what congestion control has to do in a jam. | `results/sidelink_load.md`, `figures/sl_channel_load.png` |
+| `latency_budget.py` | Where the time goes for F1, F2, F3 and F5, and the ambulance pre-emption timeline. | `results/latency_budget.md`, `figures/lat_budget.png` |
+| `bus_priority_sim.py` | Monte Carlo of a southbound bus through the 11 signals: no priority vs loop-based vs V2X priority. Sanity check for the NPV model's 20% assumption. | `results/bus_priority.md`, `figures/bus_priority_delay.png` |
+
+```bash
+cd src && for s in link_budget sidelink_load latency_budget bus_priority_sim; do python $s.py; done
+```
+
+## Animations (`animations/`)
+
+3Blue1Brown-style scenes made with Manim Community (Text only, no LaTeX needed):
+
+| Scene | Shows |
+|---|---|
+| `ProtocolStacks` | Who talks to whom: a CAM going down the ETSI stack, over PC5, and up again; then the same message over Uu → UPF → MEC → controller. |
+| `LinkBudget` | A car drives away from the RSU while the EIRP / received power / noise bars update and the margin goes from green to red. |
+| `SidelinkCongestion` | Cars fill the RSU range, the resource grid saturates, then congestion control brings the CBR back to 0.65. |
+| `AmbulancePreemption` | Ambulance 500 m up Balmes sends its request over 5G; the junctions turn green in sequence. |
+
+```bash
+manim -qm animations/scenes.py LinkBudget     # quick 720p preview
+bash animations/render_all.sh                 # all scenes at 1080p60 -> animations/out/
+```
+
+## Caveats
+
+These are engineering estimates for a course project. Values marked ASSUM in `params.py`
+(powers, gains, heights, noise figures, signal timings, bus parameters) should be justified or
+replaced before quoting results as more than indicative. The bus simulation ignores car queues
+and the cost of priority to cross streets.
