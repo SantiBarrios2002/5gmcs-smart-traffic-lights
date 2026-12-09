@@ -11,6 +11,16 @@ const A = (f) => [path.join(__dirname, "assets", f), path.join(__dirname, "..", 
   .find((p) => fs.existsSync(p)) || (() => { throw new Error("missing asset " + f); })();
 const b64 = (f) => "image/png;base64," + fs.readFileSync(A(f)).toString("base64");
 
+// Economics figures: generated from the NPV model by extract_economics.py
+const E = JSON.parse(fs.readFileSync(path.join(__dirname, "economics.json"), "utf8"));
+const f1 = (v) => v.toFixed(1), f0 = (v) => Math.round(v).toString();
+const keur = (v) => `€${Math.round(v / 1000)} k`;
+const meur = (v) => `€${(v / 1e6).toFixed(2)} M`;
+const smeur = (v) => `${v < 0 ? "−" : "+"}€${Math.abs(v / 1e6).toFixed(2)} M`;
+const pct1 = (v) => `${(v * 100).toFixed(1)}%`;
+const mWords = (v) => (Math.abs(v) < 1e6 ? Math.abs(v / 1e6).toFixed(2) : (v / 1e6).toFixed(1));
+const keurWords = (v) => `${(Math.round(v / 1000) * 1000).toLocaleString("en-US")} euro`;
+
 // Palette taken from the first deck
 const K = {
   navy: "142231", ink: "1C2633", muted: "5E6875", bg: "F5F3EE", card: "FCFBF8",
@@ -380,6 +390,7 @@ pres.addSection({ title: "Radio" });
 }
 
 // ---------------------------------------------------------------- 11. Bus priority
+// Slides 11-14 take every number from economics.json (written by extract_economics.py from the NPV model).
 pres.addSection({ title: "Economics" });
 {
   const s = newSlide("CONTENT", "Economics");
@@ -388,32 +399,32 @@ pres.addSection({ title: "Economics" });
   s.addImage({ path: A("bus_priority_delay.png"), x: X0, y: 1.7, w: iw, h: ih, altText: "Histogram of signal delay per bus trip: no priority, loop priority, V2X priority" });
   T(s, "Southbound bus through 11 signals, 20,000 simulated trips: 90 s cycle, 50 s green, 20 km/h, four stops, up to 10 s extension or early green.",
     { x: X0, y: 1.7 + ih + 0.15, w: iw, h: 0.6, fontSize: 13, color: K.muted });
-  const mx = 7.75;
+  const mx = 7.75, b = E.bus_sim;
   const rows = [
-    ["78.9 s", "no priority", "mean signal delay per trip", K.muted],
-    ["26.4 s", "loop detector priority · −67%", "available today, without 5G", K.amber],
-    ["21.3 s", "V2X priority · −73%", "earlier request, every approach", K.green],
+    [`${f1(b.today.mean_s)} s`, "today", "detector at Diagonal only; mean signal delay per trip", K.muted],
+    [`${f1(b.loop.mean_s)} s`, `loop detector priority · −${b.loop.reduction_pct}%`, "possible today, without 5G", K.amber],
+    [`${f1(b.v2x.mean_s)} s`, `V2X priority · −${b.v2x.reduction_pct}%`, "earlier request, every approach", K.green],
   ];
   rows.forEach((r, i) => {
     const y = 1.7 + i * 1.0;
     T(s, r[0], { x: mx, y, w: 1.8, h: 0.5, fontSize: 28, bold: true, color: r[3], valign: "bottom" });
     T(s, r[1], { x: mx + 1.95, y: y + 0.05, w: 2.75, h: 0.26, fontSize: 13, bold: true });
-    T(s, r[2], { x: mx + 1.95, y: y + 0.32, w: 2.75, h: 0.26, fontSize: 13, color: K.muted });
-    if (i < rows.length - 1) hline(s, mx, y + 0.83, 4.7);
+    T(s, r[2], { x: mx + 1.95, y: y + 0.32, w: 2.75, h: 0.5, fontSize: 13, color: K.muted });
+    if (i < rows.length - 1) hline(s, mx, y + 0.86, 4.7);
   });
   card(s, mx, 4.85, 4.7, 1.55, { fill: K.navy, line: K.navy, name: "Bus credit" });
   T(s, [
     { text: "So loop priority is the benchmark 5G has to beat: ", options: { bold: true } },
-    { text: "it captures 52.5 of the 57.6 s for about €124 k. V2X adds schedule-aware priority, no road cutting and ambulances." },
+    { text: `it captures ${f1(E.bus_saving_loop_s)} of the ${f1(E.bus_saving_v2x_s)} s for about ${keur(E.loop_capex)}. V2X adds schedule-aware priority, no road cutting and ambulances.` },
   ], { x: mx + 0.25, y: 4.97, w: 4.2, h: 1.3, fontSize: 13, color: K.light, valign: "middle" });
-  foot(s, "bus_priority_sim.py · signal delay only, no queues · report Table 16");
-  s.addNotes("Before the money, the most important correction since the first draft. We simulated a bus through the 11 signals. Without priority it loses about 79 s per trip at red lights. But priority triggered by a loop detector, which the city could install without 5G, already cuts that by two thirds. V2X adds about 6 points more, around 5 s per trip, thanks to its earlier warning. Balmes has no signal priority today, so the business case compares against business as usual, as EU guidance asks, but it also prices loop-based priority as the alternative 5G has to beat. About 1 minute.");
+  foot(s, "bus_priority_sim.py · signal delay only, no queues · results/bus_priority.md · histogram shows the no-priority-anywhere baseline");
+  s.addNotes(`Before the money: we simulated a bus through the 11 signals. Today, with a bus detector only at Diagonal, it loses about ${f0(b.today.mean_s)} s per trip at red lights. Priority triggered by loop detectors at every junction, which the city could install without 5G, cuts that by ${b.loop.reduction_pct}%. V2X reaches ${b.v2x.reduction_pct}%, about 5 s more per trip, thanks to its earlier warning. So the business case compares against business as usual, as EU guidance asks, and also prices loop-based priority as the alternative that 5G has to beat. About 1 minute.`);
 }
 
 // ---------------------------------------------------------------- 12. Costs
 {
   const s = newSlide("CONTENT", "Economics");
-  s.addText("€0.63 M to equip the 11 junctions", { placeholder: "title" });
+  s.addText(`${meur(E.capex)} to equip the 11 junctions`, { placeholder: "title" });
   const labels = ["Corridor MEC node + software", "Controller integration", "Small cells (4, counted in full)", "RSUs (hardware + install)", "Junction edge boxes", "Cameras / radar (half the junctions)", "OBUs (60 buses, 20 emergency)"];
   const vals = [140, 106, 100, 88, 88, 55, 48];
   s.addChart(pres.charts.BAR, [{ name: "CAPEX (k€)", labels: labels.slice().reverse(), values: vals.slice().reverse() }], {
@@ -426,9 +437,9 @@ pres.addSection({ title: "Economics" });
   });
   const mx = 8.4;
   const rows = [
-    ["€57 k", "per junction", "CAPEX, social cost view: every cost counted, whoever pays it", K.blue],
-    ["€83 k", "per year", "OPEX: V2X slice and edge hosting, maintenance, PKI, connectivity", K.blue],
-    ["€0.18 M", "in year 6", "to renew RSUs, edge boxes and OBUs (5–7 year life); €0.14 M residual value credited in year 10", K.amber],
+    [keur(E.capex_per_junction), "per junction", "CAPEX, social cost view: every cost counted, whoever pays it", K.blue],
+    [keur(E.opex), "per year", "OPEX: V2X slice and edge hosting, maintenance, PKI, connectivity", K.blue],
+    [meur(E.renewal), "in year 6", `to renew RSUs, edge boxes and OBUs (5–7 year life); ${meur(E.residual)} residual value credited in year 10`, K.amber],
   ];
   rows.forEach((r, i) => {
     const y = 1.75 + i * 1.35;
@@ -436,49 +447,53 @@ pres.addSection({ title: "Economics" });
     T(s, r[1], { x: mx, y: y + 0.54, w: 4.05, h: 0.25, fontSize: 10, color: K.muted });
     T(s, r[2], { x: mx, y: y + 0.8, w: 4.05, h: 0.45, fontSize: 13 });
   });
-  foot(s, "Only the RSU price has a public source (USDOT, 3–5 k USD per unit [26]); every other unit cost is our assumption · Balmes_NPV_model_v3.xlsx");
-  s.addNotes("Costs are counted in full, including the operator's share of the small cells, because the benefits we count are those of all travellers. About 630,000 euro of CAPEX, 57,000 per junction, of which the biggest single items are the corridor MEC and the controller integration. Plus about 83,000 a year of OPEX and a renewal of the electronics in year 6; following EU appraisal guidance, the residual value of the assets at year 10, about 140,000 euro, is credited back. Be clear that only the RSU price is sourced; the rest are our assumptions, and the pilot should replace them with quotes. About 1 minute.");
+  foot(s, `Only the RSU price has a public source (USDOT, 3–5 k USD per unit [26]); every other unit cost is our assumption · ${E.model_file}`);
+  s.addNotes(`Costs are counted in full, including the operator's share of the small cells, because the benefits we count are those of all travellers. About ${keurWords(E.capex)} of CAPEX, ${keurWords(E.capex_per_junction)} per junction; the biggest items are the corridor MEC and the controller integration. Plus about ${keurWords(E.opex)} a year of OPEX and a renewal of the electronics in year 6; following EU appraisal guidance, the residual value of the assets at year 10, about ${keurWords(E.residual)}, is credited back. Only the RSU price is sourced; the rest are our assumptions, to be replaced with supplier quotes. About 1 minute.`);
 }
 
 // ---------------------------------------------------------------- 13. NPV
 {
   const s = newSlide("CONTENT", "Economics");
-  s.addText("5G beats loop priority once car delay falls 5.5%", { placeholder: "title" });
+  const be = pct1(E.breakeven);
+  s.addText(`5G beats loop priority once car delay falls ${be}`, { placeholder: "title" });
+  const cats = E.scenarios.map((n, i) => `${n} · ${Math.round(E.delay_saving[i] * 100)}%`);
   s.addChart(pres.charts.BAR, [
-    { name: "5G design", labels: ["Low · 5%", "Base · 10%", "High · 25%"], values: [3.55, 4.23, 6.27] },
-    { name: "Loop-based priority (no 5G)", labels: ["Low · 5%", "Base · 10%", "High · 25%"], values: [3.62, 3.62, 3.62] },
+    { name: "5G design", labels: cats, values: E.npv.map((v) => +(v / 1e6).toFixed(2)) },
+    { name: "Loop-based priority (no 5G)", labels: cats, values: cats.map(() => +(E.loop_npv / 1e6).toFixed(2)) },
   ], {
     x: X0, y: 1.6, w: 5.6, h: 4.3, barDir: "col", chartColors: [K.blue, K.amber],
     showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", dataLabelColor: K.ink, dataLabelFontSize: 12, dataLabelFontFace: "+mn-lt", dataLabelFontBold: true,
     catAxisLabelColor: K.ink, catAxisLabelFontSize: 13, catAxisLabelFontFace: "+mn-lt",
-    valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" }, valAxisMinVal: 0, valAxisMaxVal: 7.2,
+    valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" }, valAxisMinVal: 0, valAxisMaxVal: Math.ceil(Math.max(...E.npv) / 1e6 * 1.15),
     showLegend: true, legendPos: "b", legendFontSize: 12, legendFontFace: "+mn-lt", legendColor: K.ink, barGapWidthPct: 50,
-    showTitle: true, title: "10-year NPV against business as usual, M€ (4%)", titleFontSize: 13, titleColor: K.muted, titleFontFace: "+mn-lt",
+    showTitle: true, title: `10-year NPV against business as usual, M€ (${Math.round(E.discount_rate * 100)}%)`, titleFontSize: 13, titleColor: K.muted, titleFontFace: "+mn-lt",
   });
   T(s, "Scenarios differ only in the car delay saving: 5% = the EC's 5G share, 10% = EC traffic-data effect [1], 25% = Surtrac, Pittsburgh [4].",
     { x: X0, y: 6.0, w: 5.6, h: 0.65, fontSize: 12, color: K.muted });
   const H = (t) => ({ text: t, options: { bold: true, fill: { color: K.head } } });
   const B = (t) => ({ text: t, options: { bold: true } });
   const rows = [
-    [H("5G design"), H("Low"), H("Base"), H("High")],
-    [B("5G minus loops"), { text: "−€0.07 M", options: { bold: true, color: K.red } }, { text: "+€0.61 M", options: { bold: true, color: K.green } }, { text: "+€2.64 M", options: { bold: true, color: K.green } }],
-    [B("Benefit-cost ratio"), "3.6", "4.1", "5.7"],
-    [B("IRR"), "73%", "84%", "117%"],
-    [B("Payback"), "year 2", "year 2", "year 2"],
+    [H("5G design"), ...E.scenarios.map(H)],
+    [B("5G minus loops"), ...E.delta_vs_loop.map((d) => ({ text: smeur(d), options: { bold: true, color: d < 0 ? K.red : K.green } }))],
+    [B("Benefit-cost ratio"), ...E.bcr.map((v) => v.toFixed(1))],
+    [B("IRR"), ...E.irr.map((v) => `${Math.round(v * 100)}%`)],
+    [B("Payback"), ...E.payback.map((v) => `year ${v}`)],
   ];
   s.addTable(rows, {
     x: 6.95, y: 1.75, w: 5.5, colW: [1.9, 1.2, 1.2, 1.2], fontSize: 13, fontFace: "IBM Plex Sans", color: K.ink,
     rowH: 0.42, valign: "middle", align: "left", border: { type: "solid", pt: 0.75, color: K.rule }, fill: { color: K.bg }, margin: [0, 0.08, 0, 0.08],
   });
+  const bb = E.base_benefits, bi = 1;
   card(s, 6.95, 4.15, 5.5, 2.25, { fill: K.navy, line: K.navy, name: "NPV reading" });
   T(s, "READING IT", { x: 7.2, y: 4.32, w: 5.0, h: 0.24, fontSize: 12, color: K.gold });
   T(s, [
-    { text: "Break-even at 5.5% less car delay: ", options: { bold: true } },
+    { text: `Break-even at ${be} less car delay: `, options: { bold: true } },
     { text: "just above the EC's 5% share for 5G, below the 10% base and the 25.8% measured in Pittsburgh.", options: { breakLine: true } },
-    { text: "Base benefits €713 k/yr: €540 k bus time, €166 k car time, €7 k fuel and CO₂." },
+    { text: `Base benefits ${keur(E.benefits[bi])}/yr: ${keur(bb.bus)} bus time (${E.passengers_per_bus} passengers per bus), ${keur(bb.car)} car time, ${keur(bb.fuel + bb.co2)} fuel and CO₂.` },
   ], { x: 7.2, y: 4.65, w: 5.0, h: 1.65, fontSize: 13, color: K.light, paraSpaceAfter: 6 });
-  foot(s, "Balmes_NPV_model_v3.xlsx · residual value credited in year 10 · loop option €124 k [47] · at 3% discount: 3.8 / 4.5 / 6.6 M€ [28]");
-  s.addNotes("The business case. Following EU appraisal guidance we compare against business as usual: Balmes has no signal priority today. Against that, the 5G design has a 10-year NPV of 3.55, 4.23 and 6.27 million euro in the three scenarios, pays back in year 2 and has a benefit-cost ratio of 3.6 to 5.7. Most of that is bus passengers' time. But loops could deliver most of the bus gain without 5G, for a fifth of the cost, with an NPV of 3.62 million. So the real question is 5G versus loops: 5G is 0.61 million better in the base case and 2.64 million in the high, and practically equal in the low. The break-even is a 5.5% cut in car delay, which the literature values support. About 1.5 minutes.");
+  foot(s, `${E.model_file} · residual value credited · CO₂ at ${E.co2_price} €/t · loop option ${keur(E.loop_capex)} [47] · at 3%: ${E.npv_3pct.map((v) => (v / 1e6).toFixed(1)).join(" / ")} M€ [28]`);
+  const [lo, ba, hi] = E.npv.map(mWords);
+  s.addNotes(`The business case. Following EU appraisal guidance we compare against business as usual: today Balmes has a bus detector only at Diagonal. Against that, the 5G design has a 10-year NPV of ${lo}, ${ba} and ${hi} million euro in the three scenarios, pays back in year ${E.payback[1]} in the base case and has a benefit-cost ratio of ${E.bcr[0].toFixed(1)} to ${E.bcr[2].toFixed(1)}. The biggest item is bus passengers' time, with ${E.passengers_per_bus} passengers per bus. But loops could deliver most of the bus gain without 5G, for a fifth of the cost, with an NPV of ${mWords(E.loop_npv)} million. So the real question is 5G versus loops: 5G is ${mWords(E.delta_vs_loop[1])} million better in the base case and ${mWords(E.delta_vs_loop[2])} million in the high one, and ${mWords(-E.delta_vs_loop[0])} million worse in the low one. The break-even is a ${be} cut in car delay, which the literature values support. About 1.5 minutes.`);
 }
 
 // ---------------------------------------------------------------- 14. Conclusions (dark)
@@ -486,11 +501,12 @@ pres.addSection({ title: "Close" });
 {
   const s = newSlide("DARK", "Close");
   T(s, "CONCLUSIONS AND NEXT STEPS", { x: X0, y: 0.89, w: 11.5, h: 0.3, fontSize: 14, color: K.gold });
-  T(s, "Modest radio, real coordination, and a case that beats loop priority", { x: X0, y: 1.3, w: 11.2, h: 1.5, fontSize: 36, bold: true, color: K.light, valign: "middle" });
+  T(s, "Modest radio, real coordination, and a case that pays back", { x: X0, y: 1.3, w: 11.2, h: 1.5, fontSize: 36, bold: true, color: K.light, valign: "middle" });
+  const npvRange = `€${(Math.min(...E.npv) / 1e6).toFixed(1)}–${(Math.max(...E.npv) / 1e6).toFixed(1)} M`;
   const items = [
     ["Protocols: ", "one ETSI C-ITS message set over PC5 at the junction and over a SST 4 slice to the corridor MEC."],
     ["Radio: ", "every link closes in line of sight; corners set RSU placement, and DCC + 16QAM + CPM keep the sidelink usable."],
-    ["Economics: ", "€0.63 M CAPEX; NPV €3.6–6.3 M against business as usual, +€0.61 M over loop priority in the base case."],
+    ["Economics: ", `${meur(E.capex)} CAPEX; NPV ${npvRange} against business as usual, ${smeur(E.delta_vs_loop[1])} over loop priority in the base case.`],
     ["Next steps: ", "TMB data and supplier quotes for the assumed inputs, 5.9 GHz national assignment, n78 operator; start with 5 junctions, Diputació to Mallorca."],
   ];
   items.forEach((it, i) => {
@@ -500,7 +516,7 @@ pres.addSection({ title: "Close" });
   });
   T(s, "Questions?", { x: X0, y: 6.0, w: 4, h: 0.45, fontSize: 22, bold: true, color: K.gold });
   T(s, "Scripts, figures and animations: github.com/SantiBarrios2002/5gmcs-smart-traffic-lights", { x: X0, y: 6.6, w: 11.5, h: 0.3, fontSize: 12, color: "A9B3BF" });
-  s.addNotes("To close. The requirements are modest, so the work is in coordination: one message set over two transports, a slice, and an edge. The radio closes, with the RSU placement and sidelink congestion control as the real design constraints. The money works: an NPV of 3.6 to 6.3 million euro against business as usual, and 0.6 million more than loop-based priority in the base case, with a break-even at 5.5% less car delay. Deployment would start with the five junctions where DGT 3.0 already integrated the controllers. Open points: TMB data for passengers per bus, supplier quotes, the 5.9 GHz national assignment and the n78 operator. Thank you; questions. About 1 minute.");
+  s.addNotes(`To close. The requirements are modest, so the work is in coordination: one message set over two transports, a slice, and an edge. The radio closes, with the RSU placement and sidelink congestion control as the real design constraints. The money works: an NPV of ${mWords(Math.min(...E.npv))} to ${mWords(Math.max(...E.npv))} million euro against business as usual, and ${mWords(E.delta_vs_loop[1])} million more than loop-based priority in the base case, with a break-even at ${pct1(E.breakeven)} less car delay. Deployment would start with the five junctions where DGT 3.0 already integrated the controllers. Open points: TMB data for passengers per bus, supplier quotes, the 5.9 GHz national assignment and the n78 operator. Thank you; questions. About 1 minute.`);
 }
 
 // ---------------------------------------------------------------- 15. References (backup)
@@ -541,7 +557,7 @@ pres.addSection({ title: "Close" });
     T(s, col.map((r, i) => ({ text: r, options: { breakLine: i < col.length - 1 } })),
       { x: X0 + c * 5.9, y: 1.6, w: 5.6, h: 4.9, fontSize: 12, color: K.ink, paraSpaceAfter: 3.5 });
   });
-  foot(s, "Numbering follows the report (Report_5GMCS_Team1_v4); full list with links there");
+  foot(s, "Numbering follows the report (Report_5GMCS_Team1_v6); full list with links there");
   s.addNotes("Backup: references as numbered in the report.");
 }
 
