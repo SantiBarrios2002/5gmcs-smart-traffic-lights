@@ -34,6 +34,9 @@ LOOP_LEAD = 6.0         # ASSUM s warning from a loop ~35 m upstream
 V2X_LEAD = 30.0         # ASSUM s warning from the V2X request (report scenario "30 s upstream")
 DECISION_LEAD = INTERGREEN  # need this much notice to end the cross-street green
 N_TRIPS = 20000
+# DATA Open Data BCN signal inventory: a bus tag detector (DetteletagBUS, 2014) at Balmes/Diagonal,
+# so the business-as-usual case already has loop-type priority at that junction (index 0 from north).
+PRIORITY_TODAY = {0}
 
 RNG = np.random.default_rng(7)
 
@@ -59,9 +62,10 @@ def trip(mode, start, dwell):
         phase = (t - offsets[j]) % CYCLE        # 0..GREEN is green
         if phase < GREEN:
             continue
+        jmode = "loop" if (mode == "today" and j in PRIORITY_TODAY) else ("none" if mode == "today" else mode)
         lead = {"none": 0.0, "loop": LOOP_LEAD,
-                "v2x": min(V2X_LEAD, t - last_departure + LOOP_LEAD)}[mode]
-        if mode == "none":
+                "v2x": min(V2X_LEAD, t - last_departure + LOOP_LEAD)}[jmode]
+        if jmode == "none":
             wait = CYCLE - phase
         else:
             late = phase - GREEN
@@ -90,11 +94,11 @@ def main():
     starts = RNG.uniform(0, CYCLE, N_TRIPS)
     dwells = np.clip(RNG.normal(DWELL_MEAN, DWELL_SD, (N_TRIPS, len(STOPS_BEFORE))), 5, None)
     res = {m: np.array([trip(m, s, d) for s, d in zip(starts, dwells)])
-           for m in ("none", "loop", "v2x")}
-    base = res["none"].mean()
+           for m in ("none", "today", "loop", "v2x")}
+    base = res["today"].mean()
     lines = ["# Bus priority on Carrer Balmes (signal delay per southbound trip)", "",
-             "| Mode | Mean delay (s) | 90th pct (s) | Reduction vs none |", "|---|---|---|---|"]
-    for m, lab in [("none", "No priority"), ("loop", "Loop detector priority"),
+             "| Mode | Mean delay (s) | 90th pct (s) | Reduction vs today |", "|---|---|---|---|"]
+    for m, lab in [("none", "No priority anywhere"), ("today", "Today: priority only at Diagonal"), ("loop", "Loop detector priority"),
                    ("v2x", "V2X priority")]:
         r = res[m]
         lines.append(f"| {lab} | {r.mean():.1f} | {np.percentile(r, 90):.1f} | "
