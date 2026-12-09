@@ -48,3 +48,12 @@ These are engineering estimates for a course project. Values marked ASSUM in `pa
 (powers, gains, heights, noise figures, signal timings, bus parameters) should be justified or
 replaced before quoting results as more than indicative. The bus simulation ignores car queues
 and the cost of priority to cross streets.
+
+## NPV model v2 (`npv/`)
+
+`Balmes_NPV_model_v2.xlsx` is Marcos's techno-economic model with four changes, made by
+`tools/make_npv_v2.py`: the bus benefit uses the simulated delay saving (and by default credits
+V2X only with what it adds over loop-based priority, Inputs B53), costs follow a social CBA (the
+operator share of small cells is counted, B54), electronics are renewed once in year 6 (B55), and
+the MEC hardware is included in maintenance. `tools/update_report_sec5.py` updates chapter 5 of the
+report to match.
