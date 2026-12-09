@@ -396,7 +396,7 @@ pres.addSection({ title: "Economics" });
   const s = newSlide("CONTENT", "Economics");
   s.addText("Loop detectors already give buses most of the gain", { placeholder: "title" });
   const iw = 6.55, ih = iw * 740 / 1380;
-  s.addImage({ path: A("bus_priority_delay.png"), x: X0, y: 1.7, w: iw, h: ih, altText: "Histogram of signal delay per bus trip: no priority, loop priority, V2X priority" });
+  s.addImage({ path: A("bus_priority_delay.png"), x: X0, y: 1.7, w: iw, h: ih, altText: "Histogram of signal delay per bus trip: today (detector at Diagonal), loop priority, V2X priority" });
   T(s, "Southbound bus through 11 signals, 20,000 simulated trips: 90 s cycle, 50 s green, 20 km/h, four stops, up to 10 s extension or early green.",
     { x: X0, y: 1.7 + ih + 0.15, w: iw, h: 0.6, fontSize: 13, color: K.muted });
   const mx = 7.75, b = E.bus_sim;
@@ -417,7 +417,7 @@ pres.addSection({ title: "Economics" });
     { text: "So loop priority is the benchmark 5G has to beat: ", options: { bold: true } },
     { text: `it captures ${f1(E.bus_saving_loop_s)} of the ${f1(E.bus_saving_v2x_s)} s for about ${keur(E.loop_capex)}. V2X adds schedule-aware priority, no road cutting and ambulances.` },
   ], { x: mx + 0.25, y: 4.97, w: 4.2, h: 1.3, fontSize: 13, color: K.light, valign: "middle" });
-  foot(s, "bus_priority_sim.py · signal delay only, no queues · results/bus_priority.md · histogram shows the no-priority-anywhere baseline");
+  foot(s, "bus_priority_sim.py · signal delay only, no queues · results/bus_priority.md");
   s.addNotes(`Before the money: we simulated a bus through the 11 signals. Today, with a bus detector only at Diagonal, it loses about ${f0(b.today.mean_s)} s per trip at red lights. Priority triggered by loop detectors at every junction, which the city could install without 5G, cuts that by ${b.loop.reduction_pct}%. V2X reaches ${b.v2x.reduction_pct}%, about 5 s more per trip, thanks to its earlier warning. So the business case compares against business as usual, as EU guidance asks, and also prices loop-based priority as the alternative that 5G has to beat. About 1 minute.`);
 }
 

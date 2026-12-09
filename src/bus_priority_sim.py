@@ -121,7 +121,7 @@ def main():
     apply_style()
     fig, ax = plt.subplots(figsize=(7, 3.8))
     bins = np.arange(0, res["none"].max() + 10, 10)
-    for (m, lab), c in zip([("none", "No priority"), ("loop", "Loop priority"),
+    for (m, lab), c in zip([("today", "Today: detector at Diagonal only"), ("loop", "Loop priority"),
                             ("v2x", "V2X priority")], PALETTE):
         ax.hist(res[m], bins=bins, histtype="step", lw=2, color=c,
                 label=f"{lab} (mean {res[m].mean():.0f} s)", density=True)
