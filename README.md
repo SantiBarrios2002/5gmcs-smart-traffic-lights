@@ -42,6 +42,14 @@ manim -qm animations/scenes.py LinkBudget     # quick 720p preview
 bash animations/render_all.sh                 # all scenes at 1080p60 -> animations/out/
 ```
 
+## Map simulation (`map_sim/`)
+
+The bus priority Monte Carlo replayed on the real street map (OpenStreetMap): the same trip with
+today's signals and with 5G priority, side by side, with signal states, RSUs, small cells and the
+priority requests. `map_sim/web/index.html` is the interactive page (opens offline);
+`map_sim/out/BalmesMapSim.mp4` is a 61 s video for the slides. `map_sim/check_model.py` confirms the
+page runs exactly the Python model (all 20,000 trips). Details in `map_sim/README.md`.
+
 ## Caveats
 
 These are engineering estimates for a course project. Values marked ASSUM in `params.py`
