@@ -39,3 +39,12 @@ Status key: VERIFIED, CORRECTED, NOT FOUND, ASSUMPTION (sourced where possible).
 - EC 5G study PDF: https://www.congreso.es/docu/docum/ddocum/dosieres/sleg/legislatura_14/spl_32/pdfs/43b.pdf (search for "11%", "12%", "tonne")
 - Barcelona traffic-light inventory CSV (controllers/detectors on Balmes): https://datos.gob.es/es/catalogo/l01080193-inventario-de-los-elementos-de-la-regulacion-semaforica-de-la-red-de-infraestructuras-de-la-ciudad-de-barcelona
 - TMB monthly bus passengers 2025: https://transparencia.tmb.cat/ca/serveis-publics/cartes-i-cataleg-serveis/cataleg-serveis-prestats/dades-basiques-i-demanda
+
+## Update: traffic-light inventory and OpenStreetMap (9 Dec 2026)
+
+Cross streets at Balmes (OpenStreetMap, read 9 Dec 2026): Gran Via two-way; Diputació one-way to Llobregat (2 lanes); Consell de Cent living street (eix verd) one-way to Besòs, partly pedestrian; Aragó to Llobregat (5 lanes); València to Besòs (3–4); Mallorca to Llobregat (3); Provença to Llobregat (2); Rosselló to Besòs (2–3); Còrsega to Llobregat (2); París to Besòs (2); Diagonal two-way. Balmes: one-way, 4 lanes, 50 km/h.
+
+Inventory (Open Data BCN, Infraestructures_Inventari_Semafors), elements within ~60 m of each Balmes junction:
+- Controllers (Regulador) at all 11 junctions; most installed 2009–2011, Consell de Cent replaced 2023.
+- Loop detectors at Diputació (6), Mallorca (3), Provença (2), Rosselló (7), París (4); vision detector at València (2022); bus tag detector plus bus signal at Diagonal (2014). No detectors found at Gran Via, Consell de Cent, Aragó, Còrsega (4 of 11).
+- Bus signal heads at Aragó (2020), Gran Via and Diagonal; red-light cameras at Aragó and Diagonal; UPS at most cabinets.
