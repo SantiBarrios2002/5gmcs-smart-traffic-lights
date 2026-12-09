@@ -57,3 +57,10 @@ V2X only with what it adds over loop-based priority, Inputs B53), costs follow a
 operator share of small cells is counted, B54), electronics are renewed once in year 6 (B55), and
 the MEC hardware is included in maintenance. `tools/update_report_sec5.py` updates chapter 5 of the
 report to match.
+
+### v3
+
+`npv/Balmes_NPV_model_v3.xlsx` (`tools/make_npv_v3.py`): the counterfactual is business as usual
+(no bus priority on Balmes today), as EU appraisal guidance requires; loop-based transit signal
+priority is evaluated as an alternative option with US DOT unit costs, with the break-even car delay
+saving at which 5G beats it (5.5%); residual value of the assets is credited at year 10.
