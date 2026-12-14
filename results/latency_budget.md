@@ -25,9 +25,9 @@
 * Junction edge to controller (UNE 135401 / vendor): 100 ms
 * SSEM status back to the vehicle: 20 ms
 
-## F5 control loop, wired: 70.0 ms of 100 ms (design target)
+## F5 control loop, wired: 150.0 ms of 200 ms (design target)
 * Optimiser decision: 30 ms
-* Command to controller: 20 ms
+* Command to controller (UNE 135401 / vendor): 100 ms
 * Controller acknowledges: 20 ms
 
 ## Ambulance pre-emption timeline
@@ -36,3 +36,4 @@
 * Worst case the cross street just got green: minimum green 7.0 s, amber 3.0 s, all-red 2.0 s.
 * Junction clear for the ambulance after at most 12.2 s, 23.8 s before it arrives.
 * The signal timings dominate; the network is 1% of it.
+* With the 20 s pedestrian minimum green used in bus_priority_sim.py the junction clears after 25.2 s, still 10.8 s before it arrives.
