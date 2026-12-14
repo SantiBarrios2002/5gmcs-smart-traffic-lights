@@ -1,6 +1,6 @@
 # Final presentation
 
-`5GMCS_Team1_Final_Presentation.pptx`: 20 slides, the team's final version (14 Dec 2026). Same design as the first presentation (IBM Plex Sans, navy and off-white). Five videos are embedded and start on the next click (or by clicking the video):
+`5GMCS_Team1_Final_Presentation.pptx`: 20 slides, the final version presented (14 Dec 2026), after the team's edits and the independent review (matches report v7). Same design as the first presentation (IBM Plex Sans, navy and off-white). Five videos are embedded and start on the next click (or by clicking the video):
 
 | Slide | Video |
 |---|---|
@@ -12,7 +12,7 @@
 
 Slides 19 (every link, its interface and protocol) and 20 (references) are backup slides after "Thanks". The file is about 19 MB because of the embedded videos.
 
-`5GMCS_Team1_Final_Presentation_novideos.pptx` (2.5 MB) is the same deck with a still frame in place of each video, for uploading to Google Slides and inserting the videos from Drive there. Google Slides drops videos embedded in a .pptx, so to play them either do that or present the video version from PowerPoint or Keynote.
+`5GMCS_Team1_Final_Presentation_novideos.pptx` (2.5 MB) is the same deck with a still frame in place of each video and a small "VIDEO PLACEHOLDER · insert <file>.mp4" tag on each still. It is the file uploaded to Google Slides: insert each video from Drive over its still, then delete the tag. Google Slides drops videos embedded in a .pptx, so to play them either do that or present the video version from PowerPoint or Keynote.
 
 Speaker notes with timings are on every slide.
 
