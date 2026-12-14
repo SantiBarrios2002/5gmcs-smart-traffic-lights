@@ -136,6 +136,7 @@ class ProtocolStacks(Scene):
         self.play(FadeIn(dot))
         for n in nodes:
             self.play(dot.animate.move_to(n.get_center()), run_time=0.6)
+        self.play(FadeOut(dot), run_time=0.3)  # delivered: don't leave the dot over the controller label
         note = label("Used when the vehicle is out of PC5 range (ambulance 500 m away)", 20)
         note.to_edge(DOWN, buff=0.4)
         self.play(Write(note))
