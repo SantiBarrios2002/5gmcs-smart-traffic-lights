@@ -17,9 +17,12 @@ def setrow(row, value, status, note, fill=True):
             I[f"{c}{row}"].fill = green
 
 setrow(14, 20, "Sourced + adjusted",
-       "TMB Dades basiques 2026 (2025 data): 220.45 M bus trips x 2.60 km / 40.65 M vehicle-km = 14.1 passengers on board "
-       "on average over the network (16.3% of capacity). Raised to 20 for the central trunk lines on Balmes (line 7 is the "
-       "7th busiest, 6.4 M validations in 2024). Sensitivity 14-30 in sheet Sensitivity.")
+       "TMB Dades basiques 2026 (2025 data): 220.45 M bus trips x 2.60 km / 40.65 M vehicle-km = 14.1 passengers on "
+       "board on average over the network. Line 7 (the only Balmes line among TMB's ten busiest): 6.4 M validations in "
+       "2024 (TMB press release 2025) over ~0.93 M vehicle-km/yr (own calc. on TMB GTFS, scaled to TMB's network "
+       "total) = 1.32x the network boardings per vehicle-km, i.e. ~19 on board along its route. 20 used for the "
+       "central Balmes stretch. Sensitivity 14.1-30 in sheet Sensitivity rows 18-23.")
+
 setrow(15, 55.6, "Own simulation + inventory",
        "bus_priority_sim.py (repo), 20,000 trips: 76.9 s today -> 21.3 s with V2X. Today already includes loop-type priority "
        "at Balmes/Diagonal (bus tag detector in the Open Data BCN signal inventory, 2014); with no priority anywhere the "

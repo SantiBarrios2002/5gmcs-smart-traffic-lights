@@ -57,18 +57,24 @@ These are engineering estimates for a course project. Values marked ASSUM in `pa
 replaced before quoting results as more than indicative. The bus simulation ignores car queues
 and the cost of priority to cross streets.
 
-## NPV model v2 (`npv/`)
+## NPV model (`npv/`)
 
-`Balmes_NPV_model_v2.xlsx` is Marcos's techno-economic model with four changes, made by
-`tools/make_npv_v2.py`: the bus benefit uses the simulated delay saving (and by default credits
+Marcos's techno-economic model, revised in three steps. Each script turns one version into the
+next (`python npv/make_npv_v3.py npv/Balmes_NPV_model_v2.xlsx out.xlsx`); the v1 input is not in
+the repo. The presentation reads the newest version (`presentation/extract_economics.py`).
+
+**v2** (`npv/make_npv_v2.py`): the bus benefit uses the simulated delay saving (and by default credits
 V2X only with what it adds over loop-based priority, Inputs B53), costs follow a social CBA (the
 operator share of small cells is counted, B54), electronics are renewed once in year 6 (B55), and
-the MEC hardware is included in maintenance. `tools/update_report_sec5.py` updates chapter 5 of the
-report to match.
+the MEC hardware is included in maintenance.
 
-### v3
-
-`npv/Balmes_NPV_model_v3.xlsx` (`tools/make_npv_v3.py`): the counterfactual is business as usual
+**v3** (`npv/make_npv_v3.py`): the counterfactual is business as usual
 (no bus priority on Balmes today), as EU appraisal guidance requires; loop-based transit signal
 priority is evaluated as an alternative option with US DOT unit costs, with the break-even car delay
 saving at which 5G beats it (5.5%); residual value of the assets is credited at year 10.
+
+**v4** (`npv/make_npv_v4.py`): passengers per bus sourced from TMB data (20, sensitivity 14.1 to 30),
+EU shadow cost of carbon, and the existing bus detector at Balmes/Diagonal credited in today's baseline.
+
+The one-off scripts that patched the report .docx from v2 to v6 were removed, since they only run on
+one exact earlier copy of the report. They are in the git history (`git show df597f4:tools/`).
