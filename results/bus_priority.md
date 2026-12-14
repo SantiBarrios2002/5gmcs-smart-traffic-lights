@@ -8,4 +8,14 @@
 | V2X priority | 21.3 | 39.6 | 72% |
 
 Assumptions: cycle 90 s, Balmes green 50 s, green wave 30 km/h, bus 20 km/h, 4 stops with 25±10 s dwell, extension ≤10 s, early green ≤10 s, loop warning 6 s, V2X warning up to 30 s.
-NPV model assumes a 2.0 min baseline delay and 20% reduction; compare with the rows above (signal delay only, no queues).
+The NPV model uses the savings against today from the rows above (signal delay only, no queues).
+
+## Sensitivity of the V2X gain over loop priority
+
+| Case | Loop priority (s) | V2X priority (s) | V2X gain (s) |
+|---|---|---|---|
+| Loop warning 4 s | 32.6 | 23.0 | 9.5 |
+| Loop warning 6 s (base) | 26.4 | 21.3 | 5.1 |
+| Loop warning 10 s | 19.4 | 19.4 | 0.0 |
+| Loop warning 15 s | 19.4 | 19.4 | 0.0 |
+| Loop warning 6 s, extension and early green up to 15 s | 26.4 | 17.3 | 9.0 |

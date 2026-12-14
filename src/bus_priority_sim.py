@@ -88,6 +88,27 @@ def trip(mode, start, dwell):
     return delay
 
 
+def sensitivity(starts, dwells):
+    """How much V2X adds over loops as the loop warning and the allowed extension change."""
+    global LOOP_LEAD, MAX_EXT, MAX_EARLY
+    base = (LOOP_LEAD, MAX_EXT, MAX_EARLY)
+
+    def means():
+        return [np.mean([trip(m, s, d) for s, d in zip(starts, dwells)]) for m in ("loop", "v2x")]
+
+    rows = ["", "## Sensitivity of the V2X gain over loop priority", "",
+            "| Case | Loop priority (s) | V2X priority (s) | V2X gain (s) |", "|---|---|---|---|"]
+    cases = [(f"Loop warning {lead:.0f} s" + (" (base)" if lead == base[0] else ""), lead, base[1])
+             for lead in (4.0, 6.0, 10.0, 15.0)]
+    cases.append((f"Loop warning {base[0]:.0f} s, extension and early green up to 15 s", base[0], 15.0))
+    for label, lead, cap in cases:
+        LOOP_LEAD, MAX_EXT, MAX_EARLY = lead, cap, cap
+        loop, v2x = means()
+        rows.append(f"| {label} | {loop:.1f} | {v2x:.1f} | {loop - v2x:.1f} |")
+    LOOP_LEAD, MAX_EXT, MAX_EARLY = base
+    return rows
+
+
 def main():
     RES.mkdir(exist_ok=True)
     FIG.mkdir(exist_ok=True)
@@ -108,8 +129,9 @@ def main():
               f"{DWELL_MEAN:.0f}±{DWELL_SD:.0f} s dwell, extension ≤{MAX_EXT:.0f} s, "
               f"early green ≤{MAX_EARLY:.0f} s, loop warning {LOOP_LEAD:.0f} s, V2X warning "
               f"up to {V2X_LEAD:.0f} s.",
-              "NPV model assumes a 2.0 min baseline delay and 20% reduction; compare with the "
-              "rows above (signal delay only, no queues)."]
+              "The NPV model uses the savings against today from the rows above "
+              "(signal delay only, no queues)."]
+    lines += sensitivity(starts, dwells)
     text = "\n".join(lines)
     (RES / "bus_priority.md").write_text(text)
     print(text)

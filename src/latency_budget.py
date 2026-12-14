@@ -37,9 +37,10 @@ FLOWS = {
         ("Junction edge to controller (UNE 135401 / vendor)", 100),
         ("SSEM status back to the vehicle", 20),
     ]),
-    "F5 control loop, wired": dict(req=100, target=100, parts=[
+    # Same worst-case controller hop as in F3 (100 ms); the 200 ms target is our assumption.
+    "F5 control loop, wired": dict(req=200, target=200, parts=[
         ("Optimiser decision", 30),
-        ("Command to controller", 20),
+        ("Command to controller (UNE 135401 / vendor)", 100),
         ("Controller acknowledges", 20),
     ]),
 }
@@ -64,6 +65,9 @@ def main():
     figure()
 
 
+PED_MIN_GREEN_S = 20.0  # ASSUM cross-street minimum green with a pedestrian crossing (as in bus_priority_sim.py)
+
+
 def ambulance_timeline(distance_m=500.0, speed_kmh=50.0, amber_s=3.0, all_red_s=2.0,
                        min_green_s=7.0):
     v = speed_kmh / 3.6
@@ -80,6 +84,9 @@ def ambulance_timeline(distance_m=500.0, speed_kmh=50.0, amber_s=3.0, all_red_s=
         f"* Junction clear for the ambulance after at most {worst_clear:.1f} s, "
         f"{arrive - worst_clear:.1f} s before it arrives.",
         f"* The signal timings dominate; the network is {100 * req / worst_clear:.0f}% of it.",
+        f"* With the {PED_MIN_GREEN_S:.0f} s pedestrian minimum green used in bus_priority_sim.py the "
+        f"junction clears after {req + PED_MIN_GREEN_S + amber_s + all_red_s:.1f} s, still "
+        f"{arrive - (req + PED_MIN_GREEN_S + amber_s + all_red_s):.1f} s before it arrives.",
         "",
     ]
 
